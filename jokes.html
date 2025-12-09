@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FunZone - Jokes & Quotes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #8a2be2;
+            --secondary: #4169e1;
+            --accent: #ff6b9d;
+            --light: #f8f9ff;
+            --dark: #1a1a2e;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark), #16213e, #0f3460);
+            color: var(--light);
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+        
+        /* Navbar */
+        .navbar {
+            background: rgba(26, 26, 46, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .logo i {
+            color: var(--accent);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-link {
+            color: var(--light);
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .home-link {
+            background: var(--primary);
+        }
+        
+        /* Main container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-title i {
+            margin-right: 10px;
+            color: var(--accent);
+        }
+        
+        /* Cards layout */
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-title {
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+        
+        .card-title i {
+            color: var(--accent);
+        }
+        
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .copy-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        
+        /* Content area */
+        .content {
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .joke-content, .quote-content {
+            font-size: 1.3rem;
+            line-height: 1.6;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: fadeIn 0.8s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .quote-author {
+            text-align: right;
+            margin-top: 1rem;
+            font-style: italic;
+            color: var(--accent);
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeIn 0.8s forwards 0.3s;
+        }
+        
+        /* Buttons */
+        .action-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            margin: 0 auto;
+            width: 100%;
+            max-width: 300px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(138, 43, 226, 0.3);
+        }
+        
+        .action-btn:active {
+            transform: translateY(0);
+        }
+        
+        .action-btn i {
+            font-size: 1.2rem;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 600px) {
+            .cards-container {
+                gap: 1.5rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+            
+            .card-title {
+                font-size: 1.5rem;
+            }
+            
+            .joke-content, .quote-content {
+                font-size: 1.1rem;
+            }
+            
+            .page-title {
+                font-size: 2rem;
+            }
+            
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-laugh-beam"></i>
+            <span>FunZone Entertainment</span>
+        </div>
+        <div class="nav-links">
+            <a href="#" class="nav-link home-link">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-gamepad"></i> Games
+            </a>
+            <a href="#" class="nav-link">
+                <i class="fas fa-film"></i> Movies
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h1 class="page-title">
+            <i class="fas fa-grin-squint-tears"></i> Jokes & Quotes
+        </h1>
+        
+        <div class="cards-container">
+            <!-- Joke Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-joke"></i> Random Joke
+                    </h2>
+                    <button class="copy-btn" id="copyJokeBtn" title="Copy to clipboard">
+                        <i class="far fa-copy"></i>
+                    </button>
+                </div>
+                
+                <div class="content">
+                    <div class="joke-content" id="jokeText">
+                        Why don't scientists trust atoms? Because they make up everything!
+                    </div>
+                </div>
+                
+                <button class="action-btn" id="newJokeBtn">
+                    <i class="fas fa-redo"></i> New Joke
+                </button>
+            </div>
+            
+            <!-- Quote Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-quote-left"></i> Random Quote
+                    </h2>
+                    <button class="copy-btn" id="copyQuoteBtn" title="Copy to clipboard">
+                        <i class="far fa-copy"></i>
+                    </button>
+                </div>
+                
+                <div class="content">
+                    <div class="quote-content" id="quoteText">
+                        The only way to do great work is to love what you do.
+                    </div>
+                    <div class="quote-author" id="quoteAuthor">- Steve Jobs</div>
+                </div>
+                
+                <button class="action-btn" id="newQuoteBtn">
+                    <i class="fas fa-redo"></i> New Quote
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>FunZone Entertainment &copy; 2023 | Laugh more, worry less!</p>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        Copied to clipboard!
+    </div>
+
+    <script>
+        // Jokes database
+        const jokes = [
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "Why did the scarecrow win an award? Because he was outstanding in his field!",
+            "What do you call a fake noodle? An impasta!",
+            "Why don't eggs tell jokes? They'd crack each other up!",
+            "How does a penguin build its house? Igloos it together!",
+            "What do you call a bear with no teeth? A gummy bear!",
+            "Why did the math book look so sad? Because it had too many problems.",
+            "What do you get when you cross a snowman and a vampire? Frostbite!",
+            "Why don't skeletons fight each other? They don't have the guts.",
+            "What did one ocean say to the other ocean? Nothing, they just waved.",
+            "Why couldn't the bicycle stand up by itself? It was two tired.",
+            "What do you call cheese that isn't yours? Nacho cheese!",
+            "Why did the tomato turn red? Because it saw the salad dressing!",
+            "What do you call a fish wearing a crown? A king fish!",
+            "Why don't oysters donate to charity? Because they are shellfish."
+        ];
+        
+        // Quotes database
+        const quotes = [
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+            { text: "Life is 10% what happens to you and 90% how you react to it.", author: "Charles R. Swindoll" },
+            { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
+            { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+            { text: "The only limit to our realization of tomorrow will be our doubts of today.", author: "Franklin D. Roosevelt" },
+            { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+            { text: "Your time is limited, don't waste it living someone else's life.", author: "Steve Jobs" },
+            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+            { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+            { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+            { text: "The way to get started is to quit talking and begin doing.", author: "Walt Disney" },
+            { text: "Don't be pushed around by the fears in your mind. Be led by the dreams in your heart.", author: "Roy T. Bennett" },
+            { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+            { text: "What lies behind us and what lies before us are tiny matters compared to what lies within us.", author: "Ralph Waldo Emerson" },
+            { text: "The only person you are destined to become is the person you decide to be.", author: "Ralph Waldo Emerson" }
+        ];
+        
+        // DOM Elements
+        const jokeText = document.getElementById('jokeText');
+        const quoteText = document.getElementById('quoteText');
+        const quoteAuthor = document.getElementById('quoteAuthor');
+        const newJokeBtn = document.getElementById('newJokeBtn');
+        const newQuoteBtn = document.getElementById('newQuoteBtn');
+        const copyJokeBtn = document.getElementById('copyJokeBtn');
+        const copyQuoteBtn = document.getElementById('copyQuoteBtn');
+        const notification = document.getElementById('notification');
+        
+        // Get a random joke
+        function getRandomJoke() {
+            const randomIndex = Math.floor(Math.random() * jokes.length);
+            return jokes[randomIndex];
+        }
+        
+        // Get a random quote
+        function getRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            return quotes[randomIndex];
+        }
+        
+        // Update joke with fade animation
+        function updateJoke() {
+            // Add loading animation
+            jokeText.innerHTML = '<span class="loading"></span> Loading joke...';
+            
+            // Simulate API delay for realism
+            setTimeout(() => {
+                const newJoke = getRandomJoke();
+                
+                // Remove old content with fade out
+                jokeText.style.opacity = '0';
+                jokeText.style.transform = 'translateY(10px)';
+                
+                // Update content after fade out
+                setTimeout(() => {
+                    jokeText.textContent = newJoke;
+                    
+                    // Fade in new content
+                    jokeText.style.opacity = '1';
+                    jokeText.style.transform = 'translateY(0)';
+                }, 300);
+            }, 500);
+        }
+        
+        // Update quote with fade animation
+        function updateQuote() {
+            // Add loading animation
+            quoteText.innerHTML = '<span class="loading"></span> Loading quote...';
+            quoteAuthor.textContent = '';
+            
+            // Simulate API delay for realism
+            setTimeout(() => {
+                const newQuote = getRandomQuote();
+                
+                // Remove old content with fade out
+                quoteText.style.opacity = '0';
+                quoteText.style.transform = 'translateY(10px)';
+                quoteAuthor.style.opacity = '0';
+                
+                // Update content after fade out
+                setTimeout(() => {
+                    quoteText.textContent = newQuote.text;
+                    quoteAuthor.textContent = `- ${newQuote.author}`;
+                    
+                    // Fade in new content
+                    quoteText.style.opacity = '1';
+                    quoteText.style.transform = 'translateY(0)';
+                    
+                    // Delay author fade in
+                    setTimeout(() => {
+                        quoteAuthor.style.opacity = '1';
+                    }, 300);
+                }, 300);
+            }, 500);
+        }
+        
+        // Copy text to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                showNotification('Failed to copy text');
+            });
+        }
+        
+        // Show notification
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Event Listeners
+        newJokeBtn.addEventListener('click', updateJoke);
+        newQuoteBtn.addEventListener('click', updateQuote);
+        
+        copyJokeBtn.addEventListener('click', () => {
+            copyToClipboard(jokeText.textContent);
+        });
+        
+        copyQuoteBtn.addEventListener('click', () => {
+            const fullQuote = `${quoteText.textContent} ${quoteAuthor.textContent}`;
+            copyToClipboard(fullQuote);
+        });
+        
+        // Initialize with random content on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set initial content
+            jokeText.textContent = getRandomJoke();
+            const initialQuote = getRandomQuote();
+            quoteText.textContent = initialQuote.text;
+            quoteAuthor.textContent = `- ${initialQuote.author}`;
+            
+            // Ensure content is visible
+            setTimeout(() => {
+                jokeText.style.opacity = '1';
+                jokeText.style.transform = 'translateY(0)';
+                quoteText.style.opacity = '1';
+                quoteText.style.transform = 'translateY(0)';
+                quoteAuthor.style.opacity = '1';
+            }, 100);
+        });
+        
+        // Add some interactivity to navbar links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                showNotification(`Navigating to ${this.textContent.trim()}...`);
+            });
+        });
+    </script>
+</body>
+</html>

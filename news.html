@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entertainment News | FunZone</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: #f1f1f1;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+        
+        /* Header Styles */
+        header {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo i {
+            color: #ff4081;
+            font-size: 1.8rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(to right, #ff4081, #00bcd4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .home-btn {
+            background: linear-gradient(to right, #ff4081, #e91e63);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3);
+        }
+        
+        .home-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 64, 129, 0.4);
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin: 2.5rem 0;
+            position: relative;
+        }
+        
+        .page-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 0.8rem;
+            background: linear-gradient(to right, #00bcd4, #ff4081);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-block;
+        }
+        
+        .page-title p {
+            color: #a0a0c0;
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        /* Loading Animation */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            text-align: center;
+        }
+        
+        .spinner {
+            width: 70px;
+            height: 70px;
+            border: 6px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #ff4081;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-container p {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+        }
+        
+        /* Error Message */
+        .error-container {
+            background: rgba(255, 0, 0, 0.1);
+            border-left: 4px solid #ff4081;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 600px;
+            text-align: center;
+            display: none;
+        }
+        
+        .error-container i {
+            font-size: 3rem;
+            color: #ff4081;
+            margin-bottom: 1rem;
+        }
+        
+        .error-container h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #ff6b6b;
+        }
+        
+        .error-container p {
+            color: #a0a0c0;
+            margin-bottom: 1.5rem;
+        }
+        
+        .retry-btn {
+            background: linear-gradient(to right, #ff4081, #e91e63);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 64, 129, 0.4);
+        }
+        
+        /* News Grid */
+        .news-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        /* News Card */
+        .news-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeUp 0.6s forwards;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .news-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 64, 129, 0.3);
+        }
+        
+        .card-image {
+            height: 200px;
+            width: 100%;
+            overflow: hidden;
+        }
+        
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .news-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+        
+        .card-content {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-content h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            color: #fff;
+        }
+        
+        .card-content p {
+            color: #b0b0d0;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+        
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+        
+        .source {
+            font-size: 0.85rem;
+            color: #00bcd4;
+            font-weight: 600;
+            background: rgba(0, 188, 212, 0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        .read-more {
+            background: linear-gradient(to right, #00bcd4, #0097a7);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .read-more:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 188, 212, 0.3);
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a0a0c0;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                padding: 1rem 1.5rem;
+            }
+            
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+            
+            .page-title h2 {
+                font-size: 2rem;
+            }
+            
+            .news-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.3rem;
+            }
+            
+            .home-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .page-title h2 {
+                font-size: 1.8rem;
+            }
+            
+            .news-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-content {
+                padding: 1.2rem;
+            }
+        }
+        
+        /* Staggered animation for cards */
+        .news-card:nth-child(1) { animation-delay: 0.1s; }
+        .news-card:nth-child(2) { animation-delay: 0.2s; }
+        .news-card:nth-child(3) { animation-delay: 0.3s; }
+        .news-card:nth-child(4) { animation-delay: 0.4s; }
+        .news-card:nth-child(5) { animation-delay: 0.5s; }
+        .news-card:nth-child(6) { animation-delay: 0.6s; }
+        .news-card:nth-child(7) { animation-delay: 0.7s; }
+        .news-card:nth-child(8) { animation-delay: 0.8s; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-play-circle"></i>
+            <h1>FunZone</h1>
+        </div>
+        <button class="home-btn" id="homeBtn">
+            <i class="fas fa-home"></i> Home
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-title">
+            <h2>Entertainment News</h2>
+            <p>Stay updated with the latest news from movies, TV shows, music, and celebrity buzz</p>
+        </div>
+
+        <!-- Loading Animation -->
+        <div class="loading-container" id="loadingContainer">
+            <div class="spinner"></div>
+            <p>Loading entertainment news...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div class="error-container" id="errorContainer">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Failed to Load News</h3>
+            <p>We couldn't fetch the latest entertainment news. Please check your connection and try again.</p>
+            <button class="retry-btn" id="retryBtn">Retry</button>
+        </div>
+
+        <!-- News Grid -->
+        <div class="news-grid" id="newsGrid">
+            <!-- News cards will be dynamically inserted here -->
+        </div>
+        
+        <!-- Footer -->
+        <footer>
+            <p>&copy; 2023 FunZone Entertainment. All rights reserved.</p>
+            <p>Powered by NewsAPI | Data refreshed every 24 hours</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loadingContainer = document.getElementById('loadingContainer');
+        const errorContainer = document.getElementById('errorContainer');
+        const newsGrid = document.getElementById('newsGrid');
+        const retryBtn = document.getElementById('retryBtn');
+        const homeBtn = document.getElementById('homeBtn');
+        
+        // API Configuration
+        // Using a free entertainment news API endpoint
+        // Note: In a real implementation, you would use a proper API key
+        const API_URL = 'https://newsapi.org/v2/top-headlines?category=entertainment&language=en&pageSize=12&apiKey=demo';
+        // Fallback local data in case API fails
+        const LOCAL_NEWS_DATA = [
+            {
+                title: "New Marvel Movie Breaks Box Office Records",
+                description: "The latest installment in the Marvel Cinematic Universe has shattered opening weekend records, earning over $300 million globally.",
+                urlToImage: "https://images.unsplash.com/photo-1635805737707-575885ab0820?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Cinema Today" },
+                url: "#"
+            },
+            {
+                title: "Music Streaming Service Hits 100 Million Subscribers",
+                description: "The popular music streaming platform announced it has reached a major milestone of 100 million paid subscribers worldwide.",
+                urlToImage: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Music Weekly" },
+                url: "#"
+            },
+            {
+                title: "Award Show Announces Nominations",
+                description: "The prestigious entertainment awards have released their nominations, with several surprises in the major categories.",
+                urlToImage: "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Awards Insider" },
+                url: "#"
+            },
+            {
+                title: "Streaming Platform Releases Most Anticipated Series",
+                description: "The streaming giant has launched its most expensive series to date, featuring A-list actors and groundbreaking visual effects.",
+                urlToImage: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Streaming News" },
+                url: "#"
+            },
+            {
+                title: "Celebrity Couple Announces Engagement",
+                description: "After months of speculation, the Hollywood power couple made their engagement official with a stunning social media announcement.",
+                urlToImage: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Celebrity News" },
+                url: "#"
+            },
+            {
+                title: "Video Game Adaptation Gets Green Light",
+                description: "A popular video game franchise will be adapted into a major motion picture with an acclaimed director at the helm.",
+                urlToImage: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Gaming Universe" },
+                url: "#"
+            },
+            {
+                title: "Music Festival Announces Star-Studded Lineup",
+                description: "One of the biggest music festivals in the world has revealed its lineup for next summer, featuring top artists from multiple genres.",
+                urlToImage: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "Festival News" },
+                url: "#"
+            },
+            {
+                title: "TV Show Renewed for Final Season",
+                description: "The critically acclaimed drama series has been renewed for its fifth and final season, promising to wrap up all storylines.",
+                urlToImage: "https://images.unsplash.com/photo-1603190287605-e6ade32fa852?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                source: { name: "TV Guide" },
+                url: "#"
+            }
+        ];
+        
+        // Home button functionality
+        homeBtn.addEventListener('click', function() {
+            alert("Home button clicked! In a real app, this would navigate to the home page.");
+            // In a real application, you would use:
+            // window.location.href = "index.html";
+        });
+        
+        // Retry button functionality
+        retryBtn.addEventListener('click', function() {
+            loadNews();
+        });
+        
+        // Function to fetch news from API
+        async function fetchNews() {
+            try {
+                // Show loading animation
+                loadingContainer.style.display = 'flex';
+                errorContainer.style.display = 'none';
+                newsGrid.innerHTML = '';
+                
+                // Try to fetch from API (using demo key)
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Check if we got articles
+                if (data.articles && data.articles.length > 0) {
+                    // Filter out articles without images
+                    const validArticles = data.articles.filter(article => 
+                        article.title && 
+                        article.description && 
+                        article.urlToImage
+                    );
+                    
+                    // If we have enough valid articles, use them
+                    if (validArticles.length >= 4) {
+                        return validArticles.slice(0, 8); // Return first 8 articles
+                    }
+                }
+                
+                // If API doesn't return enough valid articles, use local data
+                console.log("API returned insufficient data, using local fallback");
+                return LOCAL_NEWS_DATA;
+                
+            } catch (error) {
+                console.error("Error fetching news:", error);
+                // Use local data as fallback
+                return LOCAL_NEWS_DATA;
+            }
+        }
+        
+        // Function to create news card HTML
+        function createNewsCard(article, index) {
+            // Use a default image if none is provided
+            const imageUrl = article.urlToImage || `https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=${index}`;
+            
+            return `
+                <div class="news-card">
+                    <div class="card-image">
+                        <img src="${imageUrl}" alt="${article.title}">
+                    </div>
+                    <div class="card-content">
+                        <h3>${article.title}</h3>
+                        <p>${article.description || 'No description available.'}</p>
+                        <div class="card-footer">
+                            <span class="source">${article.source?.name || 'FunZone News'}</span>
+                            <a href="${article.url || '#'}" target="_blank" class="read-more">
+                                Read More <i class="fas fa-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Function to display news cards
+        function displayNews(articles) {
+            // Hide loading animation
+            loadingContainer.style.display = 'none';
+            
+            // Clear the grid
+            newsGrid.innerHTML = '';
+            
+            // Check if we have articles
+            if (!articles || articles.length === 0) {
+                errorContainer.style.display = 'block';
+                return;
+            }
+            
+            // Create and append cards
+            articles.forEach((article, index) => {
+                const cardHTML = createNewsCard(article, index);
+                newsGrid.innerHTML += cardHTML;
+            });
+        }
+        
+        // Main function to load and display news
+        async function loadNews() {
+            const articles = await fetchNews();
+            displayNews(articles);
+        }
+        
+        // Load news when page loads
+        document.addEventListener('DOMContentLoaded', loadNews);
+        
+        // Add a simple animation for the page load
+        document.body.style.opacity = '0';
+        window.addEventListener('load', function() {
+            document.body.style.transition = 'opacity 0.5s ease';
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
